@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "627890322832",
+    "project_id": "btth1-62261",
+    "storage_bucket": "btth1-62261.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:627890322832:android:6f5fc413600e774ea60715",
+        "android_client_info": {
+          "package_name": "com.example.finmarket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDop37tMrN3k_Ncvn5n5-ksEf4vvolnGWs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
