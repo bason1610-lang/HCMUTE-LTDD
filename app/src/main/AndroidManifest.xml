@@ -35,6 +35,9 @@
         <activity android:name=".OrderManagementActivity" />
         <activity android:name=".UserManagementActivity" />
         <activity android:name=".OrderDetailActivity" />
+        <activity android:name=".WarrantyActivity" />
+        <activity android:name=".InventoryManagementActivity" />
+        <activity android:name=".AdminProductDetailActivity" />
     </application>
 
 </manifest>

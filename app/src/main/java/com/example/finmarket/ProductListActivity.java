@@ -8,6 +8,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -33,7 +34,7 @@ public class ProductListActivity extends AppCompatActivity {
         setContentView(R.layout.activity_stock_list);
 
         currentCategory = (Category) getIntent().getSerializableExtra("category");
-        isAdmin = getIntent().getBooleanExtra("isAdmin", false); // Nhận quyền từ MainActivity
+        isAdmin = getIntent().getBooleanExtra("isAdmin", false);
 
         if (currentCategory == null) {
             finish();
@@ -49,24 +50,30 @@ public class ProductListActivity extends AppCompatActivity {
         productList = new ArrayList<>();
 
         ListView lvProducts = findViewById(R.id.lv_stocks);
-        adapter = new ProductAdapter(this, productList);
+        // Hiển thị tồn kho nếu là Admin
+        adapter = new ProductAdapter(this, productList, isAdmin);
         lvProducts.setAdapter(adapter);
 
         loadProducts();
 
         FloatingActionButton fabAdd = findViewById(R.id.fab_add_stock);
-        // Chỉ hiện nút thêm sản phẩm nếu là Admin
         fabAdd.setVisibility(isAdmin ? View.VISIBLE : View.GONE);
         fabAdd.setOnClickListener(v -> showAddProductDialog());
 
         lvProducts.setOnItemClickListener((parent, view, position, id) -> {
             Product selectedProduct = productList.get(position);
-            Intent intent = new Intent(ProductListActivity.this, ProductDetailActivity.class);
+            Intent intent;
+            if (isAdmin) {
+                // Admin chuyển sang màn hình quản lý chi tiết riêng
+                intent = new Intent(ProductListActivity.this, AdminProductDetailActivity.class);
+            } else {
+                // User chuyển sang màn hình xem chi tiết và mua hàng
+                intent = new Intent(ProductListActivity.this, ProductDetailActivity.class);
+            }
             intent.putExtra("product", selectedProduct);
             startActivity(intent);
         });
 
-        // Chỉ cho phép Sửa/Xóa nếu là Admin
         if (isAdmin) {
             lvProducts.setOnItemLongClickListener((parent, view, position, id) -> {
                 showProductOptionsDialog(productList.get(position));
@@ -102,31 +109,35 @@ public class ProductListActivity extends AppCompatActivity {
         builder.setView(view)
                 .setTitle("Thêm trang sức mới")
                 .setPositiveButton("Thêm", (dialog, which) -> {
-                    Product product = new Product(
-                            etName.getText().toString(),
-                            etMaterial.getText().toString(),
-                            Double.parseDouble(etPrice.getText().toString()),
-                            etDesc.getText().toString(),
-                            currentCategory.getCategoryId(),
-                            etImage.getText().toString()
-                    );
-                    firestore.collection("products").add(product).addOnSuccessListener(doc -> loadProducts());
+                    try {
+                        Product product = new Product(
+                                etName.getText().toString(),
+                                etMaterial.getText().toString(),
+                                Double.parseDouble(etPrice.getText().toString()),
+                                etDesc.getText().toString(),
+                                currentCategory.getCategoryId(),
+                                etImage.getText().toString()
+                        );
+                        firestore.collection("products").add(product).addOnSuccessListener(doc -> loadProducts());
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Giá tiền không hợp lệ", Toast.LENGTH_SHORT).show();
+                    }
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
     }
 
     private void showProductOptionsDialog(Product product) {
-        String[] options = {"Sửa", "Xóa"};
+        String[] options = {"Sửa nhanh", "Xóa sản phẩm"};
         new AlertDialog.Builder(this)
                 .setTitle(product.getName())
                 .setItems(options, (dialog, which) -> {
-                    if (which == 0) showEditSectorDialog(product);
-                    else deleteProduct(product);
+                    if (which == 0) showEditProductDialog(product);
+                    else if (which == 1) deleteProduct(product);
                 }).show();
     }
 
-    private void showEditSectorDialog(Product product) {
+    private void showEditProductDialog(Product product) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_stock, null);
         EditText etName = view.findViewById(R.id.et_stock_name);
@@ -142,7 +153,7 @@ public class ProductListActivity extends AppCompatActivity {
         etDesc.setText(product.getDescription());
 
         builder.setView(view)
-                .setTitle("Sửa thông tin")
+                .setTitle("Sửa thông tin nhanh")
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     product.setName(etName.getText().toString());
                     product.setMaterial(etMaterial.getText().toString());
@@ -156,6 +167,13 @@ public class ProductListActivity extends AppCompatActivity {
     }
 
     private void deleteProduct(Product product) {
-        firestore.collection("products").document(product.getId()).delete().addOnSuccessListener(aVoid -> loadProducts());
+        new AlertDialog.Builder(this)
+                .setTitle("Xác nhận xóa")
+                .setMessage("Bạn có chắc chắn muốn xóa sản phẩm này?")
+                .setPositiveButton("Xóa", (dialog, which) -> {
+                    firestore.collection("products").document(product.getId()).delete().addOnSuccessListener(aVoid -> loadProducts());
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 }

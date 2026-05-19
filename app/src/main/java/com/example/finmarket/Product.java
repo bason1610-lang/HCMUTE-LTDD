@@ -12,6 +12,7 @@ public class Product implements Serializable {
     private int categoryId;
     private String imageUrl;
     private int soldCount; // Số lượng đã bán
+    private int stockQuantity; // Số lượng tồn kho
 
     public Product() {}
 
@@ -23,6 +24,7 @@ public class Product implements Serializable {
         this.categoryId = categoryId;
         this.imageUrl = imageUrl;
         this.soldCount = 0;
+        this.stockQuantity = 50; // Mặc định là 50
     }
 
     @Exclude
@@ -49,4 +51,7 @@ public class Product implements Serializable {
 
     public int getSoldCount() { return soldCount; }
     public void setSoldCount(int soldCount) { this.soldCount = soldCount; }
+
+    public int getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(int stockQuantity) { this.stockQuantity = stockQuantity; }
 }

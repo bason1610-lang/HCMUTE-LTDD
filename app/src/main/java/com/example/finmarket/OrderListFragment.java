@@ -103,27 +103,26 @@ public class OrderListFragment extends Fragment implements OrderAdapter.OrderAct
 
         Query query = firestore.collection("orders");
         
-        if (isAdmin) {
-            query = query.whereIn("status", targetStatuses)
-                         .orderBy("timestamp", Query.Direction.DESCENDING);
-        } else {
-            // Fix: Adding orderBy here as well, and ensuring we use the correct query structure
-            query = query.whereEqualTo("userId", userId)
-                         .whereIn("status", targetStatuses)
-                         .orderBy("timestamp", Query.Direction.DESCENDING);
+        if (!isAdmin) {
+            query = query.whereEqualTo("userId", userId);
         }
 
-        orderListener = query.addSnapshotListener((value, error) -> {
+        // Tối ưu hóa: Sử dụng whereEqualTo nếu chỉ có 1 trạng thái để tránh yêu cầu index phức tạp
+        if (targetStatuses != null && !targetStatuses.isEmpty()) {
+            if (targetStatuses.size() == 1) {
+                query = query.whereEqualTo("status", targetStatuses.get(0));
+            } else {
+                query = query.whereIn("status", targetStatuses);
+            }
+        }
+
+        // Thử sắp xếp theo thời gian
+        final Query finalQuery = query.orderBy("timestamp", Query.Direction.DESCENDING);
+
+        orderListener = finalQuery.addSnapshotListener((value, error) -> {
             if (error != null) {
-                // If the error is about missing index, we might need to handle it or use a simpler query
-                // but usually for whereEqualTo + whereIn + orderBy, an index is required.
-                // Fallback to simpler query if index is not present? 
-                // For now, let's keep it and assume index will be created or exists.
-                if (getContext() != null) {
-                    // Toast.makeText(getContext(), "Lỗi tải dữ liệu: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                    // If index is missing, try query without orderBy and sort in memory as a fallback
-                    fetchOrdersFallback();
-                }
+                // Nếu lỗi (thường do thiếu index), thực hiện fallback tải không sắp xếp
+                fetchOrdersFallback();
                 return;
             }
 
@@ -134,17 +133,25 @@ public class OrderListFragment extends Fragment implements OrderAdapter.OrderAct
     }
 
     private void fetchOrdersFallback() {
-        if (userId == null && !isAdmin) return;
-        
         Query query = firestore.collection("orders");
-        if (isAdmin) {
-            query = query.whereIn("status", targetStatuses);
-        } else {
-            query = query.whereEqualTo("userId", userId).whereIn("status", targetStatuses);
+        if (!isAdmin) {
+            query = query.whereEqualTo("userId", userId);
+        }
+        
+        if (targetStatuses != null && !targetStatuses.isEmpty()) {
+            if (targetStatuses.size() == 1) {
+                query = query.whereEqualTo("status", targetStatuses.get(0));
+            } else {
+                query = query.whereIn("status", targetStatuses);
+            }
         }
         
         query.get().addOnSuccessListener(value -> {
             updateUIWithOrders(value);
+        }).addOnFailureListener(e -> {
+            if (getContext() != null) {
+                Toast.makeText(getContext(), "Lỗi tải đơn hàng: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -156,7 +163,7 @@ public class OrderListFragment extends Fragment implements OrderAdapter.OrderAct
             orderList.add(order);
         }
         
-        // Always sort in memory to be safe
+        // Sắp xếp thủ công trong bộ nhớ để đảm bảo luôn có thứ tự mới nhất
         orderList.sort((o1, o2) -> Long.compare(o2.getTimestamp(), o1.getTimestamp()));
 
         adapter.notifyDataSetChanged();
@@ -173,12 +180,6 @@ public class OrderListFragment extends Fragment implements OrderAdapter.OrderAct
             } else if ("CONFIRMED".equals(order.getStatus())) {
                 updateOrderStatus(order, "DELIVERED");
             }
-        } else {
-            if ("PENDING".equals(order.getStatus())) {
-                updateOrderStatus(order, "CANCELLED");
-            } else {
-                Toast.makeText(getContext(), "Không thể hủy đơn hàng ở trạng thái này", Toast.LENGTH_SHORT).show();
-            }
         }
     }
 
@@ -189,22 +190,6 @@ public class OrderListFragment extends Fragment implements OrderAdapter.OrderAct
                     if (getContext() != null) {
                         Toast.makeText(getContext(), "Cập nhật thành công", Toast.LENGTH_SHORT).show();
                     }
-                    if ("DELIVERED".equals(newStatus)) {
-                        updateSoldCount(order);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    if (getContext() != null) {
-                        Toast.makeText(getContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
                 });
-    }
-
-    private void updateSoldCount(Order order) {
-        if (order.getItems() == null) return;
-        for (CartItem item : order.getItems()) {
-            firestore.collection("products").document(item.getProductId())
-                    .update("soldCount", FieldValue.increment(item.getQuantity()));
-        }
     }
 }

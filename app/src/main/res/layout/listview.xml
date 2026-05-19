@@ -55,18 +55,15 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <!-- New Home Layout -->
             <include
                 android:id="@+id/layout_home_container"
                 layout="@layout/layout_home"
                 android:visibility="visible" />
 
-            <!-- Dashboard Layout -->
             <include
                 android:id="@+id/layout_dashboard_container_include"
                 layout="@layout/layout_dashboard" />
 
-            <!-- Category List View -->
             <ListView
                 android:id="@+id/lv_sectors"
                 android:layout_width="match_parent"
@@ -78,7 +75,6 @@
                 android:visibility="gone"
                 tools:listitem="@layout/item_category" />
 
-            <!-- Tabbed Order View -->
             <LinearLayout
                 android:id="@+id/ll_orders_container"
                 android:layout_width="match_parent"
@@ -101,7 +97,6 @@
                     android:layout_height="match_parent" />
             </LinearLayout>
 
-            <!-- Profile Info View Enhanced -->
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/ll_profile"
                 android:layout_width="match_parent"
@@ -114,7 +109,6 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <!-- User Header -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -167,7 +161,6 @@
                         android:layout_height="1dp"
                         android:background="@color/divider_color" />
 
-                    <!-- Loyalty Card -->
                     <androidx.cardview.widget.CardView
                         android:id="@+id/ll_user_stats"
                         android:layout_width="match_parent"
@@ -208,7 +201,6 @@
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Features List -->
                     <TextView
                         android:id="@+id/tv_profile_section_title"
                         android:layout_width="wrap_content"
@@ -228,6 +220,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
+
                             <TextView
                                 android:id="@+id/btn_manage_users"
                                 android:layout_width="match_parent"
@@ -236,7 +229,20 @@
                                 android:text="Quản lý người dùng"
                                 android:visibility="gone"
                                 android:drawableEnd="@android:drawable/ic_menu_edit" />
+
                             <View android:id="@+id/view_admin_divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color" android:visibility="gone"/>
+
+                            <TextView
+                                android:id="@+id/btn_manage_inventory"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="16dp"
+                                android:text="Quản lý kho hàng"
+                                android:visibility="gone"
+                                android:drawableEnd="@android:drawable/ic_menu_edit" />
+
+                            <View android:id="@+id/view_admin_divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color" android:visibility="gone"/>
+
                             <TextView
                                 android:id="@+id/btn_fav_list"
                                 android:layout_width="match_parent"
@@ -295,9 +301,21 @@
                                     android:drawableEnd="@android:drawable/ic_menu_edit" />
                             </LinearLayout>
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="Chính sách bảo hành" />
+                            <TextView
+                                android:id="@+id/btn_warranty_policy"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="16dp"
+                                android:text="Chính sách bảo hành"
+                                android:drawableEnd="@android:drawable/ic_media_play" />
                             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="Hệ thống cửa hàng" />
+                            <TextView
+                                android:id="@+id/btn_store_system"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="16dp"
+                                android:text="Hệ thống cửa hàng"
+                                android:drawableEnd="@android:drawable/ic_media_play" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
